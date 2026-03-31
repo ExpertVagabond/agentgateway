@@ -1,5 +1,75 @@
 package shared
 
+import (
+	"fmt"
+	"strings"
+)
+
+// celDenylist contains identifiers and patterns that must never appear in CEL
+// expressions. These prevent injection of filesystem, network, process, and
+// reflection operations that go beyond the intended claims/attributes matching.
+var celDenylist = []string{
+	// Import / reflection / dynamic evaluation
+	"import",
+	"__import__",
+	"type(",
+	"getType(",
+	"reflect(",
+
+	// Filesystem access
+	"open(",
+	"readFile(",
+	"writeFile(",
+	"os.Open",
+	"os.Create",
+	"os.Remove",
+	"os.ReadFile",
+	"os.WriteFile",
+	"ioutil.",
+
+	// Network access
+	"http.Get",
+	"http.Post",
+	"http.Do",
+	"net.Dial",
+	"net.Listen",
+	"url.Parse",
+
+	// Process / command execution
+	"exec.Command",
+	"os.Exec",
+	"runtime.Exec",
+	"syscall.",
+
+	// Dangerous builtins
+	"eval(",
+	"compile(",
+}
+
+// ValidateCELExpression checks that a CEL expression does not contain dangerous
+// identifiers that could lead to injection attacks (filesystem, network,
+// process execution, or reflection). Returns an error describing the violation
+// if a denied pattern is found, nil otherwise.
+func ValidateCELExpression(expr CELExpression) error {
+	s := string(expr)
+
+	// Fast rejection of completely empty expressions (already caught by MinLength
+	// kubebuilder marker, but defense-in-depth).
+	if strings.TrimSpace(s) == "" {
+		return fmt.Errorf("CEL expression must not be empty")
+	}
+
+	lower := strings.ToLower(s)
+	for _, denied := range celDenylist {
+		if strings.Contains(lower, strings.ToLower(denied)) {
+			return fmt.Errorf("CEL expression contains denied pattern %q — "+
+				"expressions must only reference request attributes and claims", denied)
+		}
+	}
+
+	return nil
+}
+
 // Authorization defines the configuration for role-based access control.
 type Authorization struct {
 	// `policy` specifies the authorization rule to evaluate.

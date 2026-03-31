@@ -1014,6 +1014,10 @@ func castCELSlice(items []shared.CELExpression, invalid func(shared.CELExpressio
 	}
 	res := make([]string, 0, len(items))
 	for _, item := range items {
+		if err := shared.ValidateCELExpression(item); err != nil {
+			invalid(item)
+			continue
+		}
 		res = append(res, string(item))
 		if !isCEL(item) {
 			invalid(item)
@@ -1028,6 +1032,10 @@ func castCELMap(items map[string]shared.CELExpression, invalid func(string, shar
 	}
 	res := make(map[string]string, len(items))
 	for k, v := range maps.SeqStable(items) {
+		if err := shared.ValidateCELExpression(v); err != nil {
+			invalid(k, v)
+			continue
+		}
 		res[k] = string(v)
 		if !isCEL(v) {
 			invalid(k, v)
@@ -1038,6 +1046,10 @@ func castCELMap(items map[string]shared.CELExpression, invalid func(string, shar
 
 func castCELPtr(item *shared.CELExpression, invalid func(shared.CELExpression)) *string {
 	if item == nil {
+		return nil
+	}
+	if err := shared.ValidateCELExpression(*item); err != nil {
+		invalid(*item)
 		return nil
 	}
 	res := ptr.Of(string(*item))

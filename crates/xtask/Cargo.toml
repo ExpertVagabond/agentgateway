@@ -1,7 +1,6 @@
 [package]
 publish = false
 name = "xtask"
-authors = ["Matthew Karsten <matthewkarstenconnects@gmail.com>"]
 version = "0.0.0"
 edition.workspace = true
 

@@ -1,6 +1,5 @@
 [package]
 name = "agent-xds"
-authors = ["Matthew Karsten <matthewkarstenconnects@gmail.com>"]
 version = "0.0.0"
 edition = "2024"
 rust-version = "1.85"

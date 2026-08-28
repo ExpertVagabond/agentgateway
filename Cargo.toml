@@ -31,6 +31,7 @@ default-members = [
 
 [workspace.package]
 version = "0.0.0" # We do not use this version
+authors = ["Matthew Karsten <matthewkarstenconnects@gmail.com>"]
 edition = "2024"
 rust-version = "1.90"
 license = "Apache-2.0"
